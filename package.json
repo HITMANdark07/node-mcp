@@ -1,0 +1,46 @@
+{
+  "name": "mcp-langchain-langraph-server",
+  "version": "1.0.0",
+  "description": "MCP Server with LangChain and LangGraph.js integration",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "ts-node src/server.ts",
+    "dev:watch": "ts-node --watch src/server.ts",
+    "test": "ts-node test-mcp.ts",
+    "clean": "if exist dist rmdir /s /q dist",
+    "prebuild": "npm run clean"
+  },
+  "keywords": [
+    "mcp",
+    "langchain",
+    "langraph",
+    "typescript",
+    "ai",
+    "agent"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "@langchain/core": "^0.3.0",
+    "@langchain/langgraph": "^0.4.9",
+    "@langchain/ollama": "^0.1.0",
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "dotenv": "^16.4.5",
+    "langchain": "^0.3.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "eslint": "^8.56.0",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
