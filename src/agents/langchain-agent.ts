@@ -15,7 +15,19 @@ function convertMCPToolsToLangChain(mcpTools: MCPTool[]): any[] {
       description: mcpTool.description,
       schema: z.object(mcpTool.inputSchema['properties'] as any).required(),
       func: async (input: any) => {
-        const result = await mcpTool.execute(input);
+        // Handle parameter mapping for specific tools
+        let mappedInput = input;
+        
+        if (mcpTool.name === 'calculator' && input.operands && Array.isArray(input.operands)) {
+          // Map operands array to a and b parameters
+          mappedInput = {
+            operation: input.operation,
+            a: input.operands[0],
+            b: input.operands[1]
+          };
+        }
+        
+        const result = await mcpTool.execute(mappedInput);
         if (result.success) {
           return JSON.stringify(result.data);
         } else {
@@ -25,6 +37,7 @@ function convertMCPToolsToLangChain(mcpTools: MCPTool[]): any[] {
     };
   });
 }
+
 
 /**
  * Creates a LangChain agent with MCP tools using Ollama
@@ -68,6 +81,44 @@ When using tools, be thorough and provide detailed explanations of the results.`
     tools: langChainTools,
     invoke: async (input: { input: string }) => {
       const result = await agent.invoke({ input: input.input });
+      
+      // Check if there are tool calls to execute
+      if (result.tool_calls && result.tool_calls.length > 0) {
+        const toolResults = [];
+        
+        // Execute each tool call
+        for (const toolCall of result.tool_calls) {
+          const tool = langChainTools.find(t => t.name === toolCall.name);
+          if (tool) {
+            try {
+              const toolResult = await tool.func(toolCall.args);
+              toolResults.push({
+                tool: toolCall.name,
+                input: toolCall.args,
+                output: toolResult
+              });
+            } catch (error) {
+              toolResults.push({
+                tool: toolCall.name,
+                input: toolCall.args,
+                error: error instanceof Error ? error.message : 'Unknown error'
+              });
+            }
+          }
+        }
+        
+        // Format the final response with tool results
+        const output = `Tool execution results:\n${toolResults.map(r => 
+          `- ${r.tool}: ${r.output || r.error}`
+        ).join('\n')}\n\nBased on these results: ${result.content || 'Processing complete'}`;
+        
+        return {
+          output,
+          toolResults,
+          intermediateSteps: toolResults
+        };
+      }
+      
       return {
         output: typeof result.content === 'string' ? result.content : JSON.stringify(result.content),
         intermediateSteps: []
@@ -83,7 +134,7 @@ export async function runAgentExample() {
   const agent = await createLangChainAgent({
     modelName: DEFAULT_AGENT_CONFIG.MODEL,
     temperature: DEFAULT_AGENT_CONFIG.TEMPERATURE,
-    maxTokens: DEFAULT_AGENT_CONFIG.MAX_TOKENS
+    maxTokens: DEFAULT_AGENT_CONFIG.MAX_TOKENS,
   });
 
   const result = await agent.invoke({

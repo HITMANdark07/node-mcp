@@ -30,8 +30,19 @@ ollama pull gpt-oss:20b
 ```
 
 ### 3. Start the MCP Server
+
+#### Option A: HTTP Server (Recommended for testing)
 ```bash
-# Development mode
+# Start HTTP server for easy testing with curl
+npm run http
+
+# Or with hot reload
+npm run http:watch
+```
+
+#### Option B: Standard MCP Server
+```bash
+# Development mode (stdio-based)
 npm run dev
 
 # Production mode
@@ -43,8 +54,10 @@ npm start
 
 ### Development
 ```bash
-npm run dev          # Start in development mode
-npm run dev:watch    # Start with hot reload
+npm run dev          # Start MCP server in development mode
+npm run dev:watch    # Start MCP server with hot reload
+npm run http          # Start HTTP server for testing
+npm run http:watch    # Start HTTP server with hot reload
 npm run build        # Build for production
 npm start            # Start production server
 ```
@@ -68,7 +81,6 @@ export const OLLAMA_CONFIG = {
 
 ### Available Models
 - `gpt-oss:20b` (your custom model)
-- `gpt-oss:20b`
 - `llama3.1`
 - `mistral`
 - `codestral`
@@ -84,6 +96,8 @@ The server implements the Model Context Protocol (MCP) and provides:
 - **Calculator**: Basic arithmetic operations
 - **Text Processor**: Text manipulation (uppercase, lowercase, reverse, etc.)
 - **Data Validator**: Pattern validation (email, phone, URL, etc.)
+- **Web Search**: Search the web for information and extract content
+- **Web Scrape**: Scrape content from specific web pages
 
 #### Tool Usage Examples:
 ```typescript
@@ -114,6 +128,26 @@ The server implements the Model Context Protocol (MCP) and provides:
     "type": "email"
   }
 }
+
+// Web Search
+{
+  "name": "web_search",
+  "arguments": {
+    "query": "artificial intelligence trends 2024",
+    "maxResults": 5,
+    "extractContent": true
+  }
+}
+
+// Web Scrape
+{
+  "name": "web_scrape",
+  "arguments": {
+    "url": "https://example.com/article",
+    "selector": "main article",
+    "maxLength": 2000
+  }
+}
 ```
 
 ### 2. LangChain Agent
@@ -138,7 +172,7 @@ import { LangGraphMCPApp } from './src/langraph/langraph-app';
 
 const app = new LangGraphMCPApp();
 const result = await app.processMessage(
-  'Calculate 15 * 23 and convert the result to uppercase'
+  'Search the web for information about TypeScript and summarize the key points'
 );
 ```
 
@@ -155,13 +189,38 @@ npm run dev
 # 🚀 MCP Server is running and ready to accept connections
 ```
 
-### 2. Test Tools Directly
+### 2. Test Tools with HTTP Server
 ```bash
-# Use an MCP client to test tools
-# Example with a simple HTTP request (if you have an MCP client)
-curl -X POST http://localhost:3000/mcp \
+# Start the HTTP server
+npm run http
+
+# Test in another terminal:
+
+# Health check
+curl http://localhost:3000/health
+
+# List available tools
+curl http://localhost:3000/tools
+
+# Test calculator
+curl -X POST http://localhost:3000/calculate \
   -H "Content-Type: application/json" \
-  -d '{"method": "tools/list"}'
+  -d '{"operation": "multiply", "a": 15, "b": 23}'
+
+# Test web search
+curl -X POST http://localhost:3000/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "artificial intelligence", "maxResults": 3}'
+
+# Test LangChain agent
+curl -X POST http://localhost:3000/agent \
+  -H "Content-Type: application/json" \
+  -d '{"input": "Calculate 25 * 4 and explain the result"}'
+
+# Test LangGraph workflow
+curl -X POST http://localhost:3000/workflow \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Search for TypeScript information and summarize it"}'
 ```
 
 ### 3. Test LangChain Agent
@@ -223,12 +282,24 @@ const result = await app.processMessage('Is "user@example.com" a valid email?');
 // Result will use the data validator tool
 ```
 
-### Scenario 4: Complex Workflow
+### Scenario 4: Web Search
+```typescript
+const result = await app.processMessage('Search for "machine learning trends 2024" and summarize the findings');
+// Result will use the web search tool to find and summarize information
+```
+
+### Scenario 5: Web Scraping
+```typescript
+const result = await app.processMessage('Scrape content from https://example.com and extract the main article');
+// Result will use the web scrape tool to extract content from a specific URL
+```
+
+### Scenario 6: Complex Workflow with Web Search
 ```typescript
 const result = await app.processMessage(
-  'Calculate 25 * 4, then validate if the result is a valid number'
+  'Search for "artificial intelligence news", then calculate how many years it has been since AI was first mentioned, and validate if the result is a reasonable number'
 );
-// Result will use multiple tools in sequence
+// Result will use web search, calculator, and data validation tools in sequence
 ```
 
 ## 🎉 Next Steps

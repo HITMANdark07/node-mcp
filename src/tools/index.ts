@@ -1,4 +1,5 @@
 import { MCPTool, MCPToolResult } from '@/types';
+import { webSearchTool, webScrapeTool } from './web-search';
 
 /**
  * Example tool: Calculator
@@ -213,5 +214,7 @@ export const dataValidatorTool: MCPTool = {
 export const allTools: MCPTool[] = [
   calculatorTool,
   textProcessorTool,
-  dataValidatorTool
+  dataValidatorTool,
+  webSearchTool,
+  webScrapeTool
 ];

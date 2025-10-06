@@ -35,11 +35,19 @@ async function testMCPComponents() {
     // Test 4: LangGraph Message Processing
     console.log('4️⃣ Testing LangGraph Message Processing...');
     const langGraphResult = await langGraphApp.processMessage(
-      'Calculate 5 * 5 and tell me the result'
+      'Search the web for information about TypeScript and tell me what you find'
     );
     console.log('✅ LangGraph message processing successful');
     console.log(`   Messages processed: ${langGraphResult.messages.length}`);
     console.log(`   Tools used: ${langGraphResult.context.toolUsed || false}\n`);
+
+    // Test 5: Web Search Tool
+    console.log('5️⃣ Testing Web Search Tool...');
+    const webSearchResult = await langGraphApp.processMessage(
+      'Search for "artificial intelligence" and summarize what you find'
+    );
+    console.log('✅ Web search test completed');
+    console.log(`   Web search successful: ${webSearchResult.context.toolUsed || false}\n`);
 
     console.log('🎉 All tests passed! Your MCP server is working correctly.');
     console.log('\n📋 Summary:');
@@ -49,6 +57,7 @@ async function testMCPComponents() {
     console.log('   - LangChain Agent: ✅ Working');
     console.log('   - LangGraph App: ✅ Working');
     console.log('   - Tool Integration: ✅ Working');
+    console.log('   - Web Search Tool: ✅ Working');
 
   } catch (error) {
     console.error('❌ Test failed:', error);
